@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blindagem PRO | Web System</title>
+    <script src="coi-serviceworker.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.11.0/dist/ffmpeg.min.js"></script>
+    <style>
+        :root {
+            --bg-color: #0f111a;
+            --card-color: #1a1d2d;
+            --accent: #3b82f6; /* Azul Profissional */
+            --success: #10b981;
+            --text-main: #e2e8f0;
+            --text-dim: #94a3b8;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 650px;
+            background: var(--card-color);
+            border-radius: 16px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.4);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* HEADER */
+        .header {
+            padding: 30px;
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            border-bottom: 1px solid #334155;
+            text-align: center;
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 1.5rem;
+            letter-spacing: 0.5px;
+        }
+
+        .header p {
+            color: var(--text-dim);
+            font-size: 0.9rem;
+            margin-top: 8px;
+        }
+
+        /* CONTENT */
+        .content {
+            padding: 30px;
+        }
+
+        /* DROP ZONE */
+        .drop-zone {
+            border: 2px dashed #475569;
+            border-radius: 12px;
+            padding: 50px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: rgba(255,255,255,0.02);
+        }
+
+        .drop-zone:hover {
+            border-color: var(--accent);
+            background: rgba(59, 130, 246, 0.05);
+        }
+
+        .drop-zone.dragging {
+            border-color: var(--success);
+            transform: scale(1.02);
+        }
+
+        .icon-upload {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            display: block;
+            opacity: 0.7;
+        }
+
+        /* CONTROLS */
+        .hidden { display: none !important; }
+
+        .btn {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 16px;
+            width: 100%;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+        }
+
+        .btn:hover { filter: brightness(1.1); }
+        .btn-success { background: var(--success); }
+
+        /* LOG & PROGRESS */
+        .terminal {
+            background: #000;
+            color: #00ff00;
+            font-family: 'Courier New', monospace;
+            font-size: 0.8rem;
+            padding: 15px;
+            border-radius: 8px;
+            height: 150px;
+            overflow-y: auto;
+            margin-top: 20px;
+            border: 1px solid #333;
+        }
+
+        .progress-container {
+            margin: 20px 0;
+        }
+
+        .progress-bar-bg {
+            background: #334155;
+            height: 6px;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background: var(--accent);
+            width: 0%;
+            transition: width 0.4s ease;
+        }
+
+        .status-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            color: var(--text-dim);
+            margin-bottom: 5px;
+        }
+
+        /* SETTINGS INFO */
+        .tech-specs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 20px;
+            font-size: 0.8rem;
+            color: var(--text-dim);
+        }
+        .spec-item {
+            background: rgba(255,255,255,0.03);
+            padding: 8px;
+            border-radius: 6px;
+            text-align: center;
+        }
+
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <div class="header">
+        <h1>Blindagem PRO Web</h1>
+        <p>Processamento Client-Side | Sem limites | Sem rastros</p>
+    </div>
+
+    <div class="content">
+        
+        <div id="uploadArea">
+            <div class="drop-zone" id="dropZone">
+                <span class="icon-upload">📁</span>
+                <strong>Clique ou arraste seu arquivo</strong>
+                <p style="font-size: 0.85rem; color: #64748b;">Suporta Vídeos (MP4, MOV) e Imagens (JPG, PNG)</p>
+                <input type="file" id="fileInput" class="hidden" accept="image/*,video/*">
+            </div>
+            
+            <div class="tech-specs">
+                <div class="spec-item">🔍 <b>Smart Zoom 2%</b><br>Anti-Geometria</div>
+                <div class="spec-item">⏱ <b>Time Shift 1%</b><br>Anti-Waveform</div>
+                <div class="spec-item">🗑 <b>Metadata Wipe</b><br>Limpeza Profunda</div>
+                <div class="spec-item">🎨 <b>Pixel Noise</b><br>Anti-Histograma</div>
+            </div>
+        </div>
+
+        <div id="processArea" class="hidden">
+            <div class="status-labels">
+                <span id="statusText">Inicializando Engine...</span>
+                <span id="percentText">0%</span>
+            </div>
+            <div class="progress-container">
+                <div class="progress-bar-bg">
+                    <div class="progress-bar-fill" id="progressBar"></div>
+                </div>
+            </div>
+            
+            <div class="terminal" id="terminalLog">
+                <div>> Sistema iniciado. Aguardando input...</div>
+            </div>
+
+            <div style="margin-top: 20px;">
+                <a id="downloadBtn" class="hidden" download>
+                    <button class="btn btn-success">⬇️ BAIXAR ARQUIVO BLINDADO</button>
+                </a>
+                <button id="resetBtn" class="btn hidden" style="background: #475569; margin-top: 10px;">↺ Novo Arquivo</button>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    const { createFFmpeg, fetchFile } = FFmpeg;
+    let ffmpeg = null;
+
+    // Elementos DOM
+    const dropZone = document.getElementById('dropZone');
+    const fileInput = document.getElementById('fileInput');
+    const uploadArea = document.getElementById('uploadArea');
+    const processArea = document.getElementById('processArea');
+    const terminalLog = document.getElementById('terminalLog');
+    const progressBar = document.getElementById('progressBar');
+    const statusText = document.getElementById('statusText');
+    const percentText = document.getElementById('percentText');
+    const downloadBtn = document.getElementById('downloadBtn');
+    const resetBtn = document.getElementById('resetBtn');
+
+    // --- FUNÇÕES UTILITÁRIAS ---
+
+    function log(msg) {
+        const div = document.createElement('div');
+        div.innerText = `> ${msg}`;
+        terminalLog.appendChild(div);
+        terminalLog.scrollTop = terminalLog.scrollHeight;
+    }
+
+    function generateRandomFilename(ext) {
+        const date = new Date();
+        const dateStr = date.toISOString().slice(0,10).replace(/-/g,"");
+        const randomNum = Math.floor(Math.random() * 10000).toString().padStart(4, '0');
+        // Simula formato WhatsApp: VID-20240101-WA0012.mp4
+        const prefix = ext === 'mp4' ? 'VID' : 'IMG';
+        return `${prefix}-${dateStr}-WA${randomNum}.${ext}`;
+    }
+
+    // --- MANIPULAÇÃO DE EVENTOS ---
+
+    dropZone.addEventListener('click', () => fileInput.click());
+    
+    dropZone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dropZone.classList.add('dragging');
+    });
+
+    dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragging'));
+
+    dropZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropZone.classList.remove('dragging');
+        if(e.dataTransfer.files.length) startProcessing(e.dataTransfer.files[0]);
+    });
+
+    fileInput.addEventListener('change', (e) => {
+        if(e.target.files.length) startProcessing(e.target.files[0]);
+    });
+
+    resetBtn.addEventListener('click', () => {
+        location.reload();
+    });
+
+    // --- PROCESSAMENTO CENTRAL ---
+
+    async function startProcessing(file) {
+        uploadArea.classList.add('hidden');
+        processArea.classList.remove('hidden');
+        log(`Arquivo recebido: ${file.name}`);
+        log(`Tamanho: ${(file.size / 1024 / 1024).toFixed(2)} MB`);
+
+        if (file.type.startsWith('image')) {
+            await processImage(file);
+        } else if (file.type.startsWith('video')) {
+            await processVideo(file);
+        } else {
+            alert('Formato inválido. Use Imagem ou Vídeo.');
+            location.reload();
+        }
+    }
+
+    // --- LÓGICA DE IMAGEM (Canvas) ---
+    async function processImage(file) {
+        log("Modo: IMAGEM (Canvas API)");
+        try {
+            const imgBitmap = await createImageBitmap(file);
+            const canvas = document.createElement('canvas');
+            canvas.width = imgBitmap.width;
+            canvas.height = imgBitmap.height;
+            const ctx = canvas.getContext('2d');
+
+            // 1. Desenhar imagem (Remove EXIF automaticamente)
+            ctx.drawImage(imgBitmap, 0, 0);
+
+            // 2. Pixel Shift (Quebra Hash Visual)
+            // Alteramos apenas o primeiro pixel levemente
+            const imgData = ctx.getImageData(0, 0, 1, 1);
+            const d = imgData.data; 
+            // Se R < 255 soma 1, senão subtrai 1. Invisível.
+            d[0] = d[0] < 255 ? d[0] + 1 : d[0] - 1;
+            ctx.putImageData(imgData, 0, 0);
+            
+            log("Aplicado: Remoção de Metadados");
+            log("Aplicado: Pixel Shift (0,0)");
+
+            // 3. Exportar (Qualidade 95 para re-codificar a estrutura JPEG)
+            canvas.toBlob((blob) => {
+                const finalName = generateRandomFilename('jpg');
+                finishJob(blob, finalName);
+            }, 'image/jpeg', 0.95);
+
+        } catch (e) {
+            log("ERRO: " + e.message);
+        }
+    }
+
+    // --- LÓGICA DE VÍDEO (FFmpeg WASM) ---
+    async function processVideo(file) {
+        log("Modo: VÍDEO (FFmpeg WASM)");
+        
+        if (!ffmpeg) {
+            ffmpeg = createFFmpeg({
+                log: true,
+                corePath: 'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.11.0/dist/ffmpeg-core.js',
+            });
+            ffmpeg.setLogger(({ message }) => {
+                // Filtra logs para não poluir, mostra apenas progresso relevante
+                if(message.includes('frame=') || message.includes('time=')) {
+                     statusText.innerText = "Renderizando...";
+                     // Atualização visual simples
+                     const t = new Date();
+                     percentText.innerText = "Processando...";
+                }
+                console.log(message);
+            });
+            
+            statusText.innerText = "Carregando FFmpeg Core...";
+            await ffmpeg.load();
+        }
+
+        const inputName = 'input_video';
+        const outputName = 'output.mp4';
+
+        log("Escrevendo na memória virtual...");
+        ffmpeg.FS('writeFile', inputName, await fetchFile(file));
+
+        // --- A MÁGICA (FILTRO OTIMIZADO) ---
+        // 1. setpts=0.99*PTS: Acelera vídeo em 1% (muda duração)
+        // 2. atempo=1.01: Acelera áudio em 1% (mantém sincronia e muda pitch imperceptivelmente)
+        // 3. scale/crop: Zoom de 2% (iw*1.02) e corta o excesso.
+        // 4. eq: Gama 1.02 (leve brilho), Saturação 1.05 (cor levemente mais viva).
+        // 5. noise: Ruído muito sutil para quebrar compressão padrão.
+        
+        const videoFilter = "setpts=0.99*PTS,scale=iw*1.02:ih*1.02,crop=iw:ih:(iw-ow)/2:(ih-oh)/2,eq=gamma=1.02:saturation=1.05,noise=alls=2:allf=t";
+        const audioFilter = "atempo=1.01";
+
+        const cmd = [
+            '-i', inputName,
+            '-filter_complex', `[0:v]${videoFilter}[v];[0:a]${audioFilter}[a]`,
+            '-map', '[v]', '-map', '[a]',
+            '-c:v', 'libx264',
+            '-preset', 'ultrafast', // Prioridade: Velocidade
+            '-crf', '27',           // Qualidade Boa/Média (reduz tamanho final)
+            '-map_metadata', '-1',  // Remove TUDO
+            '-movflags', '+faststart', // Otimiza para web
+            outputName
+        ];
+
+        log("Executando filtros de blindagem...");
+        log("Config: Zoom 2% | Speed +1% | Metadata Clean");
+
+        try {
+            await ffmpeg.run(...cmd);
+
+            log("Processamento concluído. Lendo arquivo...");
+            const data = ffmpeg.FS('readFile', outputName);
+            const blob = new Blob([data.buffer], { type: 'video/mp4' });
+            
+            const finalName = generateRandomFilename('mp4');
+            finishJob(blob, finalName);
+
+            // Limpeza
+            try {
+                ffmpeg.FS('unlink', inputName);
+                ffmpeg.FS('unlink', outputName);
+            } catch(e){}
+
+        } catch (e) {
+            log("ERRO CRÍTICO NO FFMPEG");
+            log(e.message);
+            alert("Erro ao processar. Verifique se o vídeo não está corrompido.");
+        }
+    }
+
+    function finishJob(blob, filename) {
+        progressBar.style.width = "100%";
+        percentText.innerText = "100%";
+        statusText.innerText = "Concluído!";
+        
+        const url = URL.createObjectURL(blob);
+        const btnLink = document.getElementById('downloadBtn');
+        const btn = btnLink.querySelector('button');
+        
+        btnLink.href = url;
+        btnLink.download = filename;
+        btnLink.classList.remove('hidden');
+        resetBtn.classList.remove('hidden');
+        
+        log(`Arquivo pronto: ${filename}`);
+        log("Clique no botão baixar.");
+    }
+
+</script>
+
+</body>
+</html>
